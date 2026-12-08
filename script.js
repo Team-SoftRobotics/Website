@@ -761,8 +761,22 @@ function updateAllTelemetry() {
 
   if (statLastCmd) statLastCmd.textContent = docOcEngine.lastCommand;
   if (statTotalSteps) statTotalSteps.textContent = docOcEngine.totalSteps;
-  if (statXSteps) statXSteps.innerHTML = `${docOcEngine.xSteps >= 0 ? '+' : ''}${docOcEngine.xSteps} <small>/ ±${DOCOC_PARAMS.maxCommandStepsX}</small>`;
-  if (statYSteps) statYSteps.innerHTML = `${docOcEngine.ySteps >= 0 ? '+' : ''}${docOcEngine.ySteps} <small>/ ±${DOCOC_PARAMS.maxCommandStepsY}</small>`;
+  if (statXSteps) {
+    const smallX = document.createElement('small');
+    smallX.textContent = `/ ±${DOCOC_PARAMS.maxCommandStepsX}`;
+    statXSteps.replaceChildren(
+      document.createTextNode(`${docOcEngine.xSteps >= 0 ? '+' : ''}${docOcEngine.xSteps} `),
+      smallX
+    );
+  }
+  if (statYSteps) {
+    const smallY = document.createElement('small');
+    smallY.textContent = `/ ±${DOCOC_PARAMS.maxCommandStepsY}`;
+    statYSteps.replaceChildren(
+      document.createTextNode(`${docOcEngine.ySteps >= 0 ? '+' : ''}${docOcEngine.ySteps} `),
+      smallY
+    );
+  }
 
   if (statTipX) statTipX.textContent = `${(tip.x * 1000).toFixed(3)} mm`;
   if (statTipY) statTipY.textContent = `${(tip.y * 1000).toFixed(3)} mm`;
@@ -1140,6 +1154,19 @@ leadSliders.forEach((sliderWrap) => {
       }
     });
   }
+});
+
+// -------------------------------------------------------------------
+// 8. CSP-Safe Image Fallback Handler
+// -------------------------------------------------------------------
+document.querySelectorAll('img[data-fallback]').forEach((img) => {
+  img.addEventListener('error', () => {
+    const fallbackSrc = img.getAttribute('data-fallback');
+    if (fallbackSrc && img.getAttribute('data-fallback-applied') !== 'true') {
+      img.setAttribute('data-fallback-applied', 'true');
+      img.src = fallbackSrc;
+    }
+  });
 });
 
 
